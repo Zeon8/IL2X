@@ -326,6 +326,12 @@ internal sealed class CNames
 		return builder.Length == 0 ? "x" : builder.ToString();
 	}
 
+	public void UseStructType(ResolvedType type)
+	{
+        if (type.Kind == ResolvedTypeKind.Struct) 
+			Uses?.Add(type);
+    }
+
 	private string MakeGlobal(string name)
 	{
 		// Names of the C library and of compilers are all lower case, all upper case or start with an underscore,
