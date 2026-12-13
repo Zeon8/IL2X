@@ -1666,6 +1666,7 @@ internal sealed partial class CMethodEmitter
 			}
 
 			case IRLoadStaticField load:
+				names.UseStructType(load.Field.FieldType);
 				return names.StaticFieldAccess(load.Field);
 
 			case IRStaticFieldAddress address:
@@ -2074,7 +2075,9 @@ internal sealed partial class CMethodEmitter
 	private string FieldAccess(IRExpression target, ResolvedField field, bool nullCheck)
 	{
 		var declaringType = field.DeclaringType;
-		string name = names.Field(field);
+        names.UseStructType(field.FieldType);
+
+        string name = names.Field(field);
 
 		// field of a struct held in a variable or produced as a value
 		if (target is IRVariableAddress address && address.Variable.Type == declaringType) return Variable(address.Variable) + "." + name;
@@ -2262,7 +2265,7 @@ internal sealed partial class CMethodEmitter
 		if (native != null && !target.IsStatic) throw new CompilationException($"[NativeExtern] methods must be static: {target.FullName}");
 
 		// C needs the complete type of a struct a function returns, also when the caller drops the result
-		if (target.ReturnType.Kind == ResolvedTypeKind.Struct) names.Uses?.Add(target.ReturnType);
+		names.UseStructType(target.ReturnType);
 
 		var builder = new StringBuilder();
 		int first = 0;
@@ -2356,39 +2359,39 @@ internal sealed partial class CMethodEmitter
 	/// IL keeps in integers or data pointers (the tables of native interfaces) are cast the same way.
 	/// </summary>
 	private string CallIndirect(IRCallIndirect call)
-	{
-		if (call.Type.Kind == ResolvedTypeKind.Struct) names.Uses?.Add(call.Type);
+    {
+        names.UseStructType(call.Type);
 
-		string convention = call.Convention switch
-		{
-			IRCallingConvention.Managed => "",
-			IRCallingConvention.Cdecl => "IL2X_CDECL ",
-			IRCallingConvention.StdCall => "IL2X_STDCALL ",
-			IRCallingConvention.ThisCall => "IL2X_THISCALL ",
-			IRCallingConvention.FastCall => "IL2X_FASTCALL ",
-			_ => "IL2X_CALL_UNMANAGED "
-		};
+        string convention = call.Convention switch
+        {
+            IRCallingConvention.Managed => "",
+            IRCallingConvention.Cdecl => "IL2X_CDECL ",
+            IRCallingConvention.StdCall => "IL2X_STDCALL ",
+            IRCallingConvention.ThisCall => "IL2X_THISCALL ",
+            IRCallingConvention.FastCall => "IL2X_FASTCALL ",
+            _ => "IL2X_CALL_UNMANAGED "
+        };
 
-		var builder = new StringBuilder();
-		builder.Append("((").Append(names.CType(call.Type)).Append(" (").Append(convention).Append("*)(");
-		if (call.ParameterTypes.Count == 0) builder.Append("void");
-		for (int i = 0; i != call.ParameterTypes.Count; ++i)
-		{
-			if (i != 0) builder.Append(", ");
-			builder.Append(names.CType(call.ParameterTypes[i]));
-		}
-		builder.Append("))").Append(Expr(call.Function)).Append(")(");
+        var builder = new StringBuilder();
+        builder.Append("((").Append(names.CType(call.Type)).Append(" (").Append(convention).Append("*)(");
+        if (call.ParameterTypes.Count == 0) builder.Append("void");
+        for (int i = 0; i != call.ParameterTypes.Count; ++i)
+        {
+            if (i != 0) builder.Append(", ");
+            builder.Append(names.CType(call.ParameterTypes[i]));
+        }
+        builder.Append("))").Append(Expr(call.Function)).Append(")(");
 
-		for (int i = 0; i != call.ParameterTypes.Count; ++i)
-		{
-			if (i != 0) builder.Append(", ");
-			builder.Append(Strip(As(call.Operands[i], call.ParameterTypes[i])));
-		}
-		return builder.Append(')').ToString();
-	}
+        for (int i = 0; i != call.ParameterTypes.Count; ++i)
+        {
+            if (i != 0) builder.Append(", ");
+            builder.Append(Strip(As(call.Operands[i], call.ParameterTypes[i])));
+        }
+        return builder.Append(')').ToString();
+    }
 
-	/// <summary>The function of il2x_simd.h that converts a vector struct to the vector type of the C compiler or back.</summary>
-	private string NativeVectorFunction(ResolvedType vectorType, bool toNative, ResolvedMethod target)
+    /// <summary>The function of il2x_simd.h that converts a vector struct to the vector type of the C compiler or back.</summary>
+    private string NativeVectorFunction(ResolvedType vectorType, bool toNative, ResolvedMethod target)
 	{
 		if (state.NativeVectorKind(vectorType) == null)
 		{

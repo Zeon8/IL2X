@@ -1120,7 +1120,7 @@ public sealed partial class CEmitter : IEmitter
 		foreach (var (field, dataName) in dataFields)
 		{
 			string variable = names.StaticField(field);
-			if (field.FieldType.Kind == ResolvedTypeKind.Struct) names.Uses?.Add(field.FieldType);
+			names.UseStructType(field.FieldType);
 			code.Append("\tmemcpy(&").Append(variable).Append(", ").Append(dataName).Append(", sizeof(").Append(variable).Append(") < sizeof(").Append(dataName)
 				.Append(") ? sizeof(").Append(variable).Append(") : sizeof(").Append(dataName).Append("));\n");
 		}
@@ -1135,7 +1135,7 @@ public sealed partial class CEmitter : IEmitter
 				if (!field.IsUsed || !field.FieldType.ContainsReferences || field.IsThreadStatic) continue;
 				string variable = names.StaticField(field);
 				// the size of a struct is part of the range, so its definition has to be known here
-				if (field.FieldType.Kind == ResolvedTypeKind.Struct) names.Uses?.Add(field.FieldType);
+				names.UseStructType(field.FieldType);
 				code.Append("\til2x_gc_add_roots(&").Append(variable).Append(", &").Append(variable).Append(" + 1);\n");
 			}
 		}
