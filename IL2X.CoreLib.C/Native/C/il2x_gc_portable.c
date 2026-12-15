@@ -60,6 +60,9 @@
 #if defined(IL2X_GC_HAS_STACK_SCAN) && defined(__EMSCRIPTEN__)
 #include <emscripten/stack.h>
 #endif
+#if defined(__PSP__)
+#include <pspkernel.h>   
+#endif
 #if defined(_WIN32)
 #if !defined(_WINDOWS_) && !defined(_WINDOWS_H)
 __declspec(dllimport) unsigned long __stdcall GetTickCount(void);
@@ -808,6 +811,18 @@ static void il2x_gc_stack_bounds(void** lo, void** hi)
 		pthread_attr_destroy(&attr);
 		*lo = addr;
 		*hi = (il2x_u8*)addr + size;
+	}
+#elif defined(__PSP__)
+	{
+		SceKernelThreadInfo tinfo;
+		memset(&tinfo, 0, sizeof(tinfo));
+		tinfo.size = sizeof(tinfo);
+		if (sceKernelReferThreadStatus(sceKernelGetThreadId(), &tinfo) < 0)
+			il2x_gc_stack_bounds_failed("sceKernelReferThreadStatus");
+		if (tinfo.stack == 0 || tinfo.stackSize <= 0)
+			il2x_gc_stack_bounds_failed("SceKernelThreadInfo.stack");
+		*lo = tinfo.stack;
+		*hi = (il2x_u8*)tinfo.stack + (size_t)tinfo.stackSize;
 	}
 #else
 #error "PortableGC: no stack-bound method for this platform. Add one to il2x_gc_stack_bounds (Windows: VirtualQuery, macOS: pthread_get_stackaddr_np, Linux: pthread_getattr_np, NaCl: pthread_get_stack_end_np, Emscripten: emscripten_stack_get_base)."

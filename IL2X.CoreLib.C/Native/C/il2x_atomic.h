@@ -68,7 +68,7 @@ void il2x_atomic_spin(il2x_i32 iterations);
 #define IL2X_VOLATILE_FLOATS 1
 #define IL2X_VOLATILE_INT64 1
 
-#elif defined(IL2X_GNU_EXTENSIONS) && (defined(__clang__) || __GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 7))
+#elif defined(IL2X_GNU_EXTENSIONS) && (defined(__clang__) || __GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 7)) && !defined(__PSP__)
 
 #define IL2X_VOLATILE_LOAD(type, address) __atomic_load_n((type volatile*)(address), __ATOMIC_ACQUIRE)
 #define IL2X_VOLATILE_STORE(type, address, value) __atomic_store_n((type volatile*)(address), (value), __ATOMIC_RELEASE)
