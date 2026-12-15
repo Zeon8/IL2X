@@ -41,7 +41,7 @@ static pthread_mutex_t il2x_atomic_i64_unaligned_lock = PTHREAD_MUTEX_INITIALIZE
 #define IL2X_ATOMIC_I64_IS_ALIGNED(p) ((((uintptr_t)(const void*)(p)) & 7u) == 0u)
 #endif
 
-#if defined(IL2X_GNU_EXTENSIONS) && !defined(__pnacl__) && (defined(__clang__) || __GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 7))
+#if defined(IL2X_GNU_EXTENSIONS) && !defined(__pnacl__) && (defined(__clang__) || __GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 7)) && !defined(__PSP__)
 
 /*
  * A value at an address that is not a multiple of its size: a field of a struct with Pack = 1, reached with
@@ -239,7 +239,7 @@ void il2x_atomic_memory_barrier(void)
 	__atomic_thread_fence(__ATOMIC_SEQ_CST);
 }
 
-#elif defined(IL2X_GNU_EXTENSIONS)
+#elif defined(IL2X_GNU_EXTENSIONS) && !defined(__PSP__)
 
 il2x_i32 il2x_atomic_add_i32(il2x_i32* location, il2x_i32 value)
 {
