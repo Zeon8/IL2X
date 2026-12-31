@@ -12,7 +12,7 @@ public sealed class CompiledProgram
 	public CompiledProgram(
 		string name,
 		TypeSystemContext types,
-		ResolvedMethod entryPoint,
+		ResolvedMethod? entryPoint,
 		ResolvedMethod? createArguments,
 		IReadOnlyList<ResolvedType> usedTypes,
 		IReadOnlyList<ResolvedMethod> methods,
@@ -44,7 +44,7 @@ public sealed class CompiledProgram
 	public SimdDescription Simd => Types.Simd;
 
 	/// <summary>The managed Main method.</summary>
-	public ResolvedMethod EntryPoint { get; }
+	public ResolvedMethod? EntryPoint { get; }
 
 	/// <summary>Runtime helper that builds the string[] for Main; null when Main takes no arguments.</summary>
 	public ResolvedMethod? CreateArguments { get; }

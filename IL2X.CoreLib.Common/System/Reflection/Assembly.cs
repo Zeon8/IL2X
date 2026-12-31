@@ -158,7 +158,14 @@ namespace System.Reflection
 		}
 
 		/// <summary>The assembly with the entry point of the program.</summary>
-		public static Assembly? GetEntryAssembly() => RuntimeAssembly.Get(AssemblyNative.Entry());
+		public static Assembly? GetEntryAssembly()
+		{
+			int index = AssemblyNative.Entry();
+			if (index == -1)
+				return null;
+
+			return RuntimeAssembly.Get(index);
+        }
 
 		public override string ToString() => FullName;
 
